@@ -33,6 +33,7 @@ TagManager:
   - QDSUIToggleCheckboxRadio
   - QDSUIToggleThumbnail
   - InteractableObject
+  - HotSpot
   layers:
   - Default
   - TransparentFX

@@ -11,23 +11,43 @@ public class Hand : MonoBehaviour
     [SerializeField] private bool leftHand;
 
     [FormerlySerializedAs("closestIObject")] public float closestInteractiveObject;
-    private InteractableObject trackedItem;
+    public TrackableObject trackedItem;
+    public bool handHoldingObject = false;
     public Transform target;
     [SerializeField] private InputActionReference pickUpAction;
-    public bool canGrab = false; 
+    public bool canGrab; 
 
     private void OnEnable()
     {
         SystemManager.HandCanGrab += setCanGrab;
         SystemManager.HandCannotGrab += setCanGrab;
-        SystemManager.Interact += grab;
+        if (leftHand)
+        {
+            SystemManager.InteractLeft += grab;
+            SystemManager.InteractLeftReleased += release;
+        }
+        else
+        {
+            SystemManager.InteractRight += grab;
+            SystemManager.InteractRightReleased += release;
+        }
+        
     }
 
     private void OnDisable()
     {
         SystemManager.HandCanGrab -= setCanGrab;
         SystemManager.HandCannotGrab -= setCanGrab;
-        SystemManager.Interact -= grab;
+        if (leftHand)
+        {
+            SystemManager.InteractLeft -= grab;
+            SystemManager.InteractLeftReleased -= release;
+        }
+        else
+        {
+            SystemManager.InteractRight -= grab;
+            SystemManager.InteractRightReleased -= release;
+        }
     }
 
     private void setCanGrab(bool canGrab)
@@ -37,38 +57,62 @@ public class Hand : MonoBehaviour
 
     private void Update()
     {
-        // if (pickUpAction.action.WasPressedThisFrame())
-        // {
-        //     Debug.Log("pickup");
-        //     grab(trackedItem);
-        // }
-    }
-
-    public void drawRayFromHand(Color drawColor, InteractableObject interactableObject)
-    {
         
-        Debug.DrawLine(this.transform.position, trackedItem.transform.position, drawColor, 0.5f);
     }
+    
 
     public void grab(Vector3 position, Hand hand)
     {
         if (canGrab)
         {
-            trackedItem.Pickup(target.position, this);
+            handHoldingObject = true;
+            canGrab = false;
+            if (trackedItem is TreatPouch treatPouch)
+            {
+                treatPouch.SpawnTreat(position, hand);
+            }
+        }
+    }
+    public void release(Vector3 position, Hand hand)
+    {
+        if (trackedItem != null && handHoldingObject)
+        {
+            handHoldingObject = false;
+            trackedItem = null;
         }
     }
 
-    public void setDistance(float distance, float maximumDistance)
+    public void setChild(Transform child, bool adopt)
     {
-       closestInteractiveObject = distance;
-       if (closestInteractiveObject < maximumDistance)
-       {
-           canGrab = true;
-       }
+        if (adopt)
+        {
+            child.transform.SetParent(this.transform);
+        }
+        else
+        {
+            child.transform.SetParent(null);
+        }
     }
 
-    public void setGrabbableObject(InteractableObject trackedItem)
+    
+
+    public void setGrabbableObject(TrackableObject closestItem, float maxDistance)
     {
-        this.trackedItem = trackedItem;
+        var Handedness = leftHand ? "Left Hand" : "Right Hand";
+        closestInteractiveObject = Vector3.Distance(closestItem.transform.position, target.position);
+        Debug.Log("Closest Object to " + Handedness + " is: " + closestItem.name);
+        if (Vector3.Distance(transform.position, closestItem.transform.position) < maxDistance)
+        {
+            trackedItem = closestItem;
+            canGrab = true;
+            if (closestItem is InteractableObject interactableObject)
+            {
+                Debug.Log("Hand can grab " + interactableObject.name);
+            }
+        }else
+        {
+            canGrab = false;
+            Debug.Log("Hand can't grab " + closestItem.name);
+        }
     }
 }

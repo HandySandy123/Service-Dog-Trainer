@@ -5,6 +5,8 @@ using NUnit.Framework;
 using Script;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Utilities;
+using UnityEngine.Serialization;
 using Object = UnityEngine.Object;
 
 public class Controller : MonoBehaviour
@@ -12,9 +14,10 @@ public class Controller : MonoBehaviour
     [SerializeField] public InteractableObject Pouch, Clicker;
     [SerializeField] private Hand leftHand, rightHand;
     [SerializeField] private InputActionAsset actionAsset;
-    [SerializeField] private InputActionReference commandWorm, interact;
+    [SerializeField] private InputActionReference commandWorm;
+    [SerializeField] private InputActionReference interactLeft, interactRight, useObjectLeft, useObjectRight;
     [SerializeField] private Transform testPositionForWormMovement;
-    public static List<InteractableObject> interactableObjects;
+    public static List<TrackableObject> TrackableObjects;
 
 
     public float MaximumDistanceForGrab;
@@ -27,14 +30,12 @@ public class Controller : MonoBehaviour
 
     private void OnEnable()
     {
-        SystemManager.HandCanGrab += setColorToTrue;
-        SystemManager.HandCannotGrab += setColorToFalse;
+        
     }
 
     private void OnDisable()
     {
-        SystemManager.HandCanGrab -= setColorToTrue;
-        SystemManager.HandCannotGrab -= setColorToFalse;
+        
     }
     
     
@@ -44,20 +45,25 @@ public class Controller : MonoBehaviour
     {
         // commandWorm = actionAsset.FindAction("CommandThere");
         // if(commandWorm == null) Debug.LogError("CommandWorm action not found");
-        // interact = actionAsset.FindAction("Interact");
-        // if(interact == null) Debug.LogError("Interact action not found");
+        // interactLeft = actionAsset.FindAction("Interact");
+        // if(interactLeft == null) Debug.LogError("Interact action not found");
         // if (commandWorm != null)
         // {
         //     Debug.Log(commandWorm);
         //     commandWorm.Enable();
         // }
         findActions(commandWorm, "CommandThere");
-        findActions(interact, "Interact");
-        interactableObjects = findObjectsInSceneByType<InteractableObject>();
-        foreach (var interactableObject in interactableObjects)
+        findActions(interactLeft, "InteractLeft");
+        findActions(interactRight, "InteractRight");
+        findActions(useObjectLeft, "UseObjectLeft");
+        findActions(useObjectRight, "UseObjectRight");
+        TrackableObjects = findObjectsInSceneByType<TrackableObject>();
+        foreach (var interactableObject in TrackableObjects)
         {
-            Debug.Log(interactableObject.name);
+            Debug.Log(interactableObject.ToString());
         }
+        
+        
 
     }
 
@@ -82,73 +88,77 @@ public class Controller : MonoBehaviour
     void Update()
     {
         setDistances(printDistances);
-        drawLinesFromHands();
-        if (commandWorm.action.triggered)
+        //drawLinesFromHands();
+        if (commandWorm.action.WasPressedThisFrame())
         {
             Debug.Log("Worm, follow my command");
             SystemManager.InvokeCommandWormToNewPosition(testPositionForWormMovement.position);
         }
-        if (interact.action.triggered)
+        if (interactLeft.action.WasPressedThisFrame())
         {
-            Debug.Log("Interacting");
-            if (leftHand.canGrab)
+            Debug.Log("Interact");
+            switch (leftHand.canGrab)
             {
-                SystemManager.InvokeInteract(leftHand.transform.position, leftHand);
-            } else Debug.Log("No interacting on the left hand");
-            if (rightHand.canGrab)
-            {
-                SystemManager.InvokeInteract(rightHand.transform.position, rightHand);
-            } else Debug.Log("No interacting on the right hand");
-            
+                case true:
+                    SystemManager.InvokeLeftInteract(leftHand.target.transform.position, leftHand);
+                    Debug.Log("Interacted with Left hand");
+                    break;
+                case false:
+                    Debug.Log("No interacting on the left hand");
+                    break;
+            }
+        }
+
+        if (interactLeft.action.WasReleasedThisFrame())
+        {
+            Debug.Log("Stopped interacting with left hand");
+            SystemManager.InvokeInteractLeftReleased(leftHand.target.transform.position, leftHand);
         }
         
-    }
-
-    public void setColorToTrue(bool handedness)
-    {
-        if(handedness) leftHandColor = closeEnoughColor;
-        else rightHandColor = closeEnoughColor;
-    }
-
-    public void setColorToFalse(bool handedness)
-    {
-        if(handedness) leftHandColor = tooFarColor;
-        else rightHandColor = tooFarColor;
-    }
-
-    private void drawLinesFromHands()
-    {
-        if (!printDistances) return;
-        leftHand.drawRayFromHand(leftHandColor, Pouch);
-        rightHand.drawRayFromHand(rightHandColor, Pouch);
+        if (interactRight.action.WasPressedThisFrame())
+        {
+            Debug.Log("Interact");
+            switch (rightHand.canGrab)
+            {
+                case true:
+                    SystemManager.InvokeRightInteract(rightHand.target.transform.position, rightHand);
+                    Debug.Log("Interacted with Right hand");
+                    break;
+                case false:
+                    Debug.Log("No interacting on the right hand");
+                    break;
+            }
+        }
+        if (interactRight.action.WasReleasedThisFrame())
+        {
+            Debug.Log("Stopped interacting with right hand");
+            SystemManager.InvokeInteractRightReleased(rightHand.target.transform.position, rightHand);
+        }
     }
 
     private void setDistances(bool Print)
     {
         //Debug.Log("Print distances");
-        var closestLeftObject = interactableObjects[0];
+        var closestLeftObject = TrackableObjects[0];
         var closestLeftDistance = float.MaxValue;
-        var closestRightObject = interactableObjects[0];
+        var closestRightObject = TrackableObjects[0];
         var closestRightDistance = float.MaxValue;
-        for (int i = 1; i < interactableObjects.Count; i++)
+        for (int i = 1; i < TrackableObjects.Count; i++)
         {
-            if (Vector3.Distance(interactableObjects[i].transform.position, closestLeftObject.transform.position) <=
-                closestLeftDistance)
+            if (Vector3.Distance(leftHand.transform.position, TrackableObjects[i].transform.position) <= closestLeftDistance)
             {
-                closestLeftDistance = Vector3.Distance(interactableObjects[i].transform.position, leftHand.transform.position);
-                closestLeftObject = interactableObjects[i];
-                
+                closestLeftObject = TrackableObjects[i];
+                closestLeftDistance = Vector3.Distance(leftHand.transform.position, TrackableObjects[i].transform.position);
             }
-
-            if (Vector3.Distance(interactableObjects[i].transform.position, closestRightObject.transform.position) <=
-                closestRightDistance)
+            if(Vector3.Distance(rightHand.transform.position, TrackableObjects[i].transform.position) <= closestRightDistance)
             {
-                closestRightDistance = Vector3.Distance(interactableObjects[i].transform.position, rightHand.transform.position);
-                closestRightObject = interactableObjects[i];
+                closestRightObject = TrackableObjects[i];
+                closestRightDistance = Vector3.Distance(rightHand.transform.position, TrackableObjects[i].transform.position);
             }
         }
-        leftHand.setGrabbableObject(closestLeftObject);
-        rightHand.setGrabbableObject(closestRightObject);
+        Debug.Log(closestLeftObject.name + " is " + closestLeftDistance + " away");
+        if(!leftHand.handHoldingObject) leftHand.setGrabbableObject(closestLeftObject, MaximumDistanceForGrab);
+        if(!rightHand.handHoldingObject) rightHand.setGrabbableObject(closestRightObject, MaximumDistanceForGrab);
         
     }
 }

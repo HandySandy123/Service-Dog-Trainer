@@ -17,9 +17,39 @@
                     "priority": 0
                 },
                 {
-                    "name": "Interact",
+                    "name": "InteractLeft",
                     "type": "Button",
                     "id": "f6414b44-90b0-4e5c-a277-66d4866d2212",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "InteractRight",
+                    "type": "Button",
+                    "id": "c119cdbc-cd4f-4956-b0a6-6ef747a02b8e",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "UseObjectLeft",
+                    "type": "Button",
+                    "id": "203d5fb6-8ed4-4d00-82a5-1cc5f6f4e6fe",
+                    "expectedControlType": "",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false,
+                    "priority": 0
+                },
+                {
+                    "name": "UseObjectRight",
+                    "type": "Button",
+                    "id": "561dc33e-c54e-4d96-9c53-2e3171ab83c5",
                     "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
@@ -30,67 +60,89 @@
             "bindings": [
                 {
                     "name": "",
-                    "id": "a312c9c8-e3ff-47c9-8d3c-b5cfb8f7a8e4",
-                    "path": "<XRController>{LeftHand}/{PrimaryButton}",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "CommandThere",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "e477b46c-150d-4703-b5d5-d57eef18867f",
-                    "path": "<XRController>{RightHand}/{PrimaryButton}",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "CommandThere",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "8a39fffd-2b69-4abb-a540-f18325e618ea",
-                    "path": "<Keyboard>/space",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "CommandThere",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
                     "id": "f610af3c-97c9-4ab3-bb2e-bbd4857433f1",
-                    "path": "<XRSimulatedController>/gripButton",
+                    "path": "<XRController>/{GripButton}",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
                     "action": "CommandThere",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "a065f808-2c40-4d2d-b87f-fec2cef53983",
-                    "path": "<Keyboard>/e",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "",
-                    "action": "Interact",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },
                 {
                     "name": "",
                     "id": "70db1294-fbab-4955-b5dc-6ca89cafac7b",
-                    "path": "<XRSimulatedController>/triggerButton",
+                    "path": "<XRController>{LeftHand}/triggerButton",
                     "interactions": "",
                     "processors": "",
                     "groups": "",
-                    "action": "Interact",
+                    "action": "InteractLeft",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "0cb9fe59-2ca1-414e-9881-00de8cc77bdc",
+                    "path": "<QuestTouchPlusController>{LeftHand}/{TriggerButton}",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "InteractLeft",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "b4a0e9e6-2135-4d3e-bfac-494abc2c1811",
+                    "path": "<QuestTouchPlusController>{LeftHand}/triggerPressed",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "InteractLeft",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "1a085861-0411-4e3d-a2c6-da0e55e10d02",
+                    "path": "<XRController>{RightHand}/{TriggerButton}",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "InteractRight",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "72a44e4b-79b0-40e4-a5d7-36ddd967649e",
+                    "path": "<XRInputV1::Oculus::MetaQuestTouchPlusControllerOpenXR>{RightHand}/triggerpressed",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "InteractRight",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "24b6aec0-5d22-409e-8c88-76cc4d558bc9",
+                    "path": "<XRController>{LeftHand}/{SecondaryButton}",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "UseObjectLeft",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "a0b551d1-3a4f-4b69-ac43-d4bfc4801832",
+                    "path": "<XRController>{RightHand}/{SecondaryButton}",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "",
+                    "action": "UseObjectRight",
                     "isComposite": false,
                     "isPartOfComposite": false
                 }

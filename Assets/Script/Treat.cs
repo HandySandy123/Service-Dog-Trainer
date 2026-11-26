@@ -4,20 +4,8 @@ using UnityEngine;
 
 public class Treat : InteractableObject
 {
-    private void OnEnable()
+    public new void Interact(Vector3 position, Hand hand)
     {
-        SystemManager.Interact += Pickup;
+        base.Interact(position, hand);
     }
-
-    private void OnDisable()
-    {
-        SystemManager.Interact -= Pickup;
-    }
-
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    public override void Pickup(Vector3 position, Hand hand)
-    {
-        transform.position = position;
-    }
-    
 }

@@ -3,9 +3,11 @@ using UnityEngine;
 
 public class Clicker : InteractableObject
 {
-    public override void Pickup(Vector3 position, Hand hand)
+    
+    public void click()
     {
-        transform.position = position;
-        
+        Debug.Log("Click Clicker");
+        SystemManager.InvokeClickerClicked();
     }
+    
 }
